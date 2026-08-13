@@ -128,6 +128,47 @@ Kdroid's design changed more than once today, and each change was earned the har
 └──────────────────┘
 ```
 
+```mermaid
+flowchart TD
+    subgraph Robot["UGV Beast (Field)"]
+        CAM[Camera]
+        ESP[ESP32 Sub-controller<br/>Soil / Temp / Humidity]
+        MOT[Track Motors]
+    end
+
+    subgraph Edge["Raspberry Pi (Host Controller)"]
+        SDK[Cyberwave SDK<br/>Twin: waveshare/ugv-beast]
+        TAG[AprilTag Waypoint Detector]
+        BRIDGE[Sensor Bridge<br/>MQTT]
+    end
+
+    subgraph Cloud["Cyberwave Cloud"]
+        WF[Workflow Engine<br/>Call-Model Node]
+        VLM[Vision-Language Model<br/>Plant Health Assessment]
+        STORE[Twin State + Telemetry Store]
+    end
+
+    subgraph App["Kdroid App Layer"]
+        FUSE[Fusion Service<br/>Vision + Sensor → Diagnosis]
+        DASH[Farmer Dashboard]
+    end
+
+    CAM -->|Video frame| SDK
+    ESP -->|Sensor data| BRIDGE
+    BRIDGE -->|MQTT| STORE
+
+    SDK -->|Navigation data| TAG
+    TAG -->|Waypoint reached| WF
+    SDK -->|Frame + prompt| WF
+
+    WF --> VLM
+    VLM --> STORE
+    STORE --> FUSE
+    FUSE --> DASH
+
+    SDK -->|Motor commands| MOT
+```
+
 **A few decisions worth knowing the reasoning behind:**
 
 - **Capture goes through MQTT, not a direct camera read.** Cyberwave's own edge driver holds exclusive access to the camera hardware — so instead of fighting that, Kdroid asks the driver for a frame over MQTT. Slower than a raw local read, but it's the path that actually works reliably.
