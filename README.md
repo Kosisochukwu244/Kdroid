@@ -172,7 +172,8 @@ flowchart TD
 **A few decisions worth knowing the reasoning behind:**
 
 - **Capture goes through MQTT, not a direct camera read.** Cyberwave's own edge driver holds exclusive access to the camera hardware — so instead of fighting that, Kdroid asks the driver for a frame over MQTT. Slower than a raw local read, but it's the path that actually works reliably.
-- **Classification calls GPT-5.4 directly, not through a Cyberwave Studio workflow.** We built the workflow-based version first. It didn't work — trigger nodes with no way to carry an image payload, an edge-deployment path that never fired. Reading the SDK's own generated code showed us the real underlying call, and we built directly against that instead. Sometimes the honest path is the one you find by debugging, not the one in the docs.
+- **Classification calls GPT-5.4 d
+  through Cyberwave Studio workflow.** We built the workflow-based version first. It didn't work — trigger nodes with no way to carry an image payload, an edge-deployment path that never fired. Reading the SDK's own generated code showed us the real underlying call, and we built directly against that instead. Sometimes the honest path is the one you find by debugging, not the one in the docs.
 - **Navigation scans instead of relying on fixed landmarks.** Kdroid originally used AprilTags staked in the field as waypoints — precise, but it depends on tags actually being visible and well-lit. In practice, that was fragile. The current version instead actively looks left and right as it drives, the way a person scanning a row would, and only stops once it's actually confident something's there.
 - **Manual control never touches the cloud.** The gamepad fallback talks straight to the robot's ESP32 over serial. No Cyberwave, no MQTT, no internet — because the one time you need a manual override is exactly the moment you can't trust any of those to be working.
 
