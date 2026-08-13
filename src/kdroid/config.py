@@ -31,26 +31,37 @@ class KdroidConfig:
     waypoint_trigger_radius_m: float = float(os.getenv("WAYPOINT_TRIGGER_RADIUS_M", "0.5"))
     waypoint_cooldown_s: float = float(os.getenv("WAYPOINT_COOLDOWN_S", "60"))
 
-    # Target crop for this build. Prompt is pepper-specific for now — see
-    # workflows/plant_health_workflow.md for the full structured schema.
+    # Target crop for this build — set via CROP_NAME to scout other fruits
+    # (tomato, cassava, maize, etc.) without touching code.
     crop_name: str = os.getenv("CROP_NAME", "pepper")
-    default_prompt: str = os.getenv(
-        "DEFAULT_PROMPT",
-        "You are inspecting a pepper plant/fruit for a farmer. Respond with "
-        "ONLY a JSON object, no other text, matching this schema: "
-        '{"status": "healthy" | "diseased", '
-        '"disease_guess": string or null (name the most likely disease/pest '
-        "if status is diseased, else null), "
-        '"ripeness": "ripe" | "unripe" | "not_applicable" (use '
-        "not_applicable if no fruit is visible, only leaves/stem), "
-        '"confidence": "high" | "medium" | "low", '
-        '"notes": short plain-language explanation, 1 sentence max}',
-    )
+    default_prompt: str = os.getenv("DEFAULT_PROMPT", "")
+
+    def __post_init__(self):
+        if not self.default_prompt:
+            self.default_prompt = (
+                f"You are inspecting a camera frame for a farmer, looking "
+                f"specifically for a {self.crop_name} plant or {self.crop_name} "
+                f"fruit. Respond with ONLY a JSON object, no other text, "
+                f"matching this schema: "
+                f'{{"is_target_crop": true | false (true only if a real '
+                f"{self.crop_name} plant or fruit is clearly visible; false "
+                f"for any other object, including similar-looking objects "
+                f"that are not {self.crop_name}), "
+                f'"status": "healthy" | "diseased" | "not_applicable" (use '
+                f'not_applicable if is_target_crop is false), '
+                f'"disease_guess": string or null (name the most likely '
+                f"disease/pest if status is diseased, else null), "
+                f'"ripeness": "ripe" | "unripe" | "not_applicable" (use '
+                f"not_applicable if is_target_crop is false or no fruit is "
+                f"visible, only leaves/stem), "
+                f'"confidence": "high" | "medium" | "low", '
+                f'"notes": short plain-language explanation, 1 sentence max}}'
+            )
 
     # Local-first data — SD-card storage on the Pi. Every capture + result
     # is written here regardless of whether the Cyberwave sync succeeds,
     # so nothing is lost if connectivity drops mid-scout.
-    local_data_dir: str = os.getenv("LOCAL_DATA_DIR", os.path.expanduser("~/kdroid_data"))
+    local_data_dir: str = os.path.expanduser(os.getenv("LOCAL_DATA_DIR", "~/kdroid_data"))
     local_db_path: str = os.getenv("LOCAL_DB_PATH", "kdroid_local.sqlite3")
 
 

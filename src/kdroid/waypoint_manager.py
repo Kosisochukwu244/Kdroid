@@ -39,7 +39,7 @@ class WaypointManager:
 
         # Standard AprilTag dictionary; swap to a different family if your
         # printed tags use one (e.g. DICT_APRILTAG_25h9)
-        self._aruco_dict = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_APRILTAG_36h11)
+        self._aruco_dict = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_50)
         self._aruco_params = cv2.aruco.DetectorParameters()
         self._detector = cv2.aruco.ArucoDetector(self._aruco_dict, self._aruco_params)
 
