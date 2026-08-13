@@ -6,7 +6,7 @@
 
 This project is Built on the Waveshare UGV Beast, powered by the Cyberwave SDK and GPT- 5.4, and  deployed for smallholder farms around the globe.
 
-[Live Dashboard](https://kdroid-dashboard.vercel.app) · [Demo Video](#-see-it-in-action) · [Architecture](./ARCHITECTURE.md)
+[Live Dashboard](https://kdroid-dashboard.vercel.app) · [Demo Video](https://drive.google.com/file/d/1FYjowy6LXo8gFM0FhB_yiWRwpf1ZrdWn/view?usp=drivesdk) · [Architecture](./ARCHITECTURE.md)
 
 </div>
 
