@@ -1,0 +1,19 @@
+[Unit]
+Description=Kdroid Robot Agent Service (Waveshare UGV Beast -> Supabase Dashboard)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ws
+WorkingDirectory=/home/ws/Kdroid
+Environment="PYTHONPATH=/home/ws/Kdroid/src"
+EnvironmentFile=/home/ws/Kdroid/.env
+ExecStart=/home/ws/Kdroid/kdroid-env/bin/python -m kdroid.agent
+Restart=always
+RestartSec=3
+KillSignal=SIGTERM
+TimeoutStopSec=10
+
+[Install]
+WantedBy=multi-user.target

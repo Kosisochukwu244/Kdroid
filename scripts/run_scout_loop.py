@@ -21,7 +21,6 @@ Usage:
 """
 from __future__ import annotations
 
-import json
 import sys
 import time
 
@@ -31,6 +30,7 @@ from kdroid.config import config
 from kdroid.local_store import LocalStore, ScoutRecord
 from kdroid.robot_control import BeastController
 from kdroid.waypoint_manager import WaypointManager
+from kdroid.vlm_parser import parse_vlm_response
 from kdroid.workflow_trigger import WorkflowTrigger
 from kdroid.sync_to_dashboard import sync_pending
 
@@ -53,20 +53,6 @@ MAX_RUNTIME_S = 600
 # moment the target crop is confirmed present.
 CAM_SEARCH_ANGLES = [(0, 0), (-30, 10), (30, 10), (0, 20)]
 
-
-def parse_vlm_response(raw_text: str) -> dict:
-    try:
-        start = raw_text.index("{")
-        end = raw_text.rindex("}") + 1
-        return json.loads(raw_text[start:end])
-    except (ValueError, Exception):
-        return {
-            "status": "unknown",
-            "disease_guess": None,
-            "ripeness": "not_applicable",
-            "confidence": "low",
-            "notes": f"Could not parse model response: {raw_text[:200]}",
-        }
 
 
 def point_camera(serial_base: BaseController, pan: float, tilt: float) -> None:

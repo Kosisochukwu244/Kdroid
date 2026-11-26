@@ -12,33 +12,14 @@ Usage:
 """
 from __future__ import annotations
 
-import json
 import time
 from kdroid.sync_to_dashboard import sync_pending
 from kdroid.robot_control import BeastController
+from kdroid.vlm_parser import parse_vlm_response
 from kdroid.workflow_trigger import WorkflowTrigger
 from kdroid.local_store import LocalStore, ScoutRecord
 from kdroid.config import config
 
-
-def parse_vlm_response(raw_text: str) -> dict:
-    """
-    VLMs don't always return perfectly clean JSON even when asked to.
-    Strip to the outermost {...} before parsing, and fail soft rather
-    than crashing the whole loop on a bad response.
-    """
-    try:
-        start = raw_text.index("{")
-        end = raw_text.rindex("}") + 1
-        return json.loads(raw_text[start:end])
-    except (ValueError, json.JSONDecodeError):
-        return {
-            "status": "unknown",
-            "disease_guess": None,
-            "ripeness": "not_applicable",
-            "confidence": "low",
-            "notes": f"Could not parse model response: {raw_text[:200]}",
-        }
 
 
 def main():

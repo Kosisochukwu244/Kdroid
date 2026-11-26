@@ -297,3 +297,13 @@ Special thanks to the Cyberwave team for the opportunity to build Kdroid — you
 - Thank you Victor ( my brother,you're solely the reason i built Kdroid today )
 
 and everyone, we built Kdroid together 🚀🔥💯❤️.
+
+## Robot Agent Service (`kdroid-agent`)
+
+`python -m kdroid.agent` connects the Raspberry Pi 5 to the Supabase dashboard:
+- **Heartbeat (5 s):** upserts `robots` (`state`, `battery_pct`, `last_error`, `last_seen_at`).
+- **Command Poller (1 s):** atomically claims `snap_and_classify`, `deploy_autodrive`, `test_drive_start`, `test_drive_stop`, `stop`, `estop`, `clear_estop`.
+- **Manual Test Drive (10 Hz):** reads `robot_drive` (`x`, `z`, `seq`, `lease_ms`) and `demo_settings` speed caps with a fail-safe lease timeout and lock-guarded `/dev/ttyAMA0` motor commands.
+- **Safety:** stops motors on startup, `SIGINT`/`SIGTERM`, `stop`, `estop`, or any exception. Stop `kdroid-agent` (`sudo systemctl stop kdroid-agent`) before using `scripts/gamepad_control.py`.
+
+See [`deploy/INSTALL.md`](deploy/INSTALL.md) for systemd installation and [`docs/ROBOT_TEST_PLAN.md`](docs/ROBOT_TEST_PLAN.md) for safe step-by-step verification (`SIM=1`, `DRY_MOTORS=1`, and hardware tests).
