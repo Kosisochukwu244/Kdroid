@@ -26,12 +26,13 @@ class Waypoint:
 
 
 class WaypointManager:
-    def __init__(self, cooldown_s: float = 60.0, min_tag_area_px: int = 4000):
+    def __init__(self, cooldown_s: float = 60.0, min_tag_area_px: int = 10140):
         """
         min_tag_area_px is a crude proxy for "close enough to trigger" —
         a tag filling more of the frame means the robot is nearer to it.
-        Calibrate this against your actual tag size and mount height
-        during Phase 2 field testing; don't trust the default.
+        Calibrated Aug 2026: a real tag measured 12675px² area at the
+        intended stopping distance; threshold set to ~80% of that value
+        so triggering happens reliably at or just before that point.
         """
         self.cooldown_s = cooldown_s
         self.min_tag_area_px = min_tag_area_px
@@ -59,8 +60,9 @@ class WaypointManager:
             return None
 
         now = time.monotonic()
-        for tag_corners, tag_id_arr in zip(corners, ids):
-            tag_id = int(tag_id_arr[0])
+        flat_ids = ids.flatten()
+        for tag_corners, tag_id in zip(corners, flat_ids):
+            tag_id = int(tag_id)
             waypoint = self.waypoints.get(tag_id)
             if waypoint is None:
                 continue

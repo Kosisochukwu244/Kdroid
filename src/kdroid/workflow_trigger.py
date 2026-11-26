@@ -2,28 +2,28 @@
 Runs GPT-5.4 (via Cyberwave's ML model catalog) directly against a captured
 camera frame for VLM plant-health assessment.
 
-Originally built around triggering a Cyberwave *workflow* via a generic
-HTTP /trigger endpoint — that approach was abandoned after inspecting the
-workflow's generated edge-worker code (Studio > workflow > "Python worker"
-tab), which showed the actual mechanism is a synchronous SDK call:
-    client.mlmodels.run(model_uuid, prompt=..., image=..., image_url=...)
-This bypasses the workflow/trigger/execution-target system entirely and
-calls the model directly, mirroring exactly what the generated worker does
-for its Call-Model node. See docs/ROADMAP.md Phase 1 notes for the full
-debugging trail that led here (Manual trigger has no image payload path,
-Camera Frame trigger requires edge deployment we didn't get working today).
+Calls POST /api/v1/mlmodels/{uuid}/run directly with `requests`, bypassing
+the `cyberwave` SDK's `mlmodels.run()` / playground wrapper — that path has
+a confirmed bug in this SDK version (playground.py calls
+`api.param_serialize(...)` on the wrong object; should be
+`api.api_client.param_serialize(...)`). Endpoint and payload schema
+(MLModelRunSchema: prompt / image_base64 / image_url) confirmed directly
+from the installed SDK's generated REST client source
+(cyberwave/rest/api/default_api.py, cyberwave/rest/models/ml_model_run_schema.py).
+See docs/ROADMAP.md Phase 1 notes for the full debugging trail.
 """
 from __future__ import annotations
 
+import base64
 import time
 from dataclasses import dataclass
 
-from cyberwave import Cyberwave
+import requests
 
 from kdroid.config import config
 
-# GPT-5.4's model UUID in Cyberwave's catalog, confirmed from the
-# generated worker code for the image-classification workflow.
+CYBERWAVE_API_BASE = "https://api.cyberwave.com/api/v1"
+
 GPT_5_4_MODEL_UUID = "b46f01c6-be38-4936-806b-cf398329e96c"
 
 
@@ -32,33 +32,39 @@ class WorkflowResult:
     run_uuid: str
     prompt: str
     triggered_at: float
-    raw_response: str  # the model's raw text output
+    raw_response: str
 
 
 class WorkflowTrigger:
     def __init__(self):
-        self._cw = Cyberwave()
+        self._session = requests.Session()
+        self._session.headers.update(
+            {"Authorization": f"Bearer {config.cyberwave_api_key}"}
+        )
 
     def trigger(self, frame_bytes: bytes, prompt: str | None = None) -> WorkflowResult:
         prompt = prompt or config.default_prompt
+        encoded_image = base64.b64encode(frame_bytes).decode("ascii")
 
-        result = self._cw.mlmodels.run(
-            GPT_5_4_MODEL_UUID,
-            prompt=prompt,
-            image=frame_bytes,
-            image_url=None,
+        resp = self._session.post(
+            f"{CYBERWAVE_API_BASE}/mlmodels/{GPT_5_4_MODEL_UUID}/run",
+            json={
+                "prompt": prompt,
+                "image_base64": encoded_image,
+            },
         )
+        resp.raise_for_status()
+        data = resp.json()
 
         return WorkflowResult(
-            run_uuid=getattr(result, "workload_uuid", ""),
+            run_uuid=data.get("workload_uuid", ""),
             prompt=prompt,
             triggered_at=time.time(),
-            raw_response=result.output,
+            raw_response=data.get("result") or data.get("output") or str(data),
         )
 
 
 if __name__ == "__main__":
-    # Manual smoke test: python -m kdroid.workflow_trigger <path_to_test_image.jpg>
     import sys
 
     if len(sys.argv) != 2:

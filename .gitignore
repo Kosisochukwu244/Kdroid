@@ -14,4 +14,4 @@ venv/
 .idea/
 *.osa
 *.log
-!img_assets/**
+!img_assets/***.wav

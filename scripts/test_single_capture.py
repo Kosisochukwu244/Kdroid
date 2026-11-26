@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import json
 import time
-
+from kdroid.sync_to_dashboard import sync_pending
 from kdroid.robot_control import BeastController
 from kdroid.workflow_trigger import WorkflowTrigger
 from kdroid.local_store import LocalStore, ScoutRecord
@@ -48,7 +48,7 @@ def main():
 
     input("Point the camera at a pepper plant/fruit, then press Enter to capture...")
 
-    frame_path = beast.get_frame_path(source="local")
+    frame_path = beast.get_frame_path(source="remote_edge")
     print(f"Captured frame: {frame_path}")
 
     print("Triggering Cyberwave workflow for VLM assessment...")
@@ -79,6 +79,8 @@ def main():
     )
     result_path = store.save_result(record)
 
+    print("\nSyncing to dashboard...")
+    sync_pending()
     print("\n--- Result ---")
     print(f"Status:     {record.status}")
     print(f"Disease:    {record.disease_guess}")
@@ -91,3 +93,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+

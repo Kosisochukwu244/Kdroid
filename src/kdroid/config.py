@@ -3,7 +3,9 @@ Central config for Kdroid. Loads from environment variables (see
 .env.example) so nothing sensitive is hardcoded.
 """
 import os
+from dotenv import load_dotenv
 from dataclasses import dataclass
+load_dotenv()
 
 
 @dataclass
@@ -18,6 +20,10 @@ class KdroidConfig:
     cyberwave_twin_id: str = os.getenv("CYBERWAVE_TWIN_ID", "")
     cyberwave_environment_id: str = os.getenv("CYBERWAVE_ENVIRONMENT_ID", "")
     cyberwave_workflow_id: str = os.getenv("CYBERWAVE_WORKFLOW_ID", "")
+
+    # supabase envs
+    supabase_url: str = os.getenv("SUPABASE_URL", "")
+    supabase_service_role_key: str = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
 
     # Robot / networking
     raspi_ip: str = os.getenv("RASPI_IP", "")
@@ -57,7 +63,6 @@ class KdroidConfig:
                 f'"confidence": "high" | "medium" | "low", '
                 f'"notes": short plain-language explanation, 1 sentence max}}'
             )
-
     # Local-first data — SD-card storage on the Pi. Every capture + result
     # is written here regardless of whether the Cyberwave sync succeeds,
     # so nothing is lost if connectivity drops mid-scout.
